@@ -1,0 +1,24 @@
+{
+  "name": "dead-current",
+  "version": "1.0.0",
+  "description": "一个独特的末日题材模拟经营游戏，利用僵尸生物电能为基地供电",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -p 8080 -c-1",
+    "serve": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "game",
+    "simulation",
+    "zombie",
+    "idle-game",
+    "strategy"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

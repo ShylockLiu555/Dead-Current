@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dead Current - 死域电流</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 启动画面 -->
+<div id="splash-screen">
+  <div class="splash-title">⚡ DEAD CURRENT ⚡</div>
+  <div class="splash-subtitle">死 域 电 流</div>
+  <button class="splash-start" id="splash-start">开始游戏</button>
+  <div class="splash-lore">
+    世界末日来临，僵尸横行。<br>
+    但你不是在逃避——<br>
+    你发现它们体内蕴藏着惊人的生物电能。<br>
+    捕获僵尸，建立发电基地，<br>
+    在绝望中点亮人类最后的希望之光。
+  </div>
+</div>
+
+<div id="game-container">
+  <!-- 顶部状态栏 -->
+  <header id="top-bar">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">DEAD CURRENT</span>
+    </div>
+    <div class="resources">
+      <div class="resource-item" id="res-power">
+        <span class="res-icon">⚡</span>
+        <span class="res-value" id="power-display">0</span>
+        <span class="res-rate" id="power-rate">(+0/h)</span>
+      </div>
+      <div class="resource-item" id="res-food">
+        <span class="res-icon">🍖</span>
+        <span class="res-value" id="food-display">50</span>
+      </div>
+      <div class="resource-item" id="res-material">
+        <span class="res-icon">🔩</span>
+        <span class="res-value" id="material-display">100</span>
+      </div>
+      <div class="resource-item" id="res-dna">
+        <span class="res-icon">🧬</span>
+        <span class="res-value" id="dna-display">0</span>
+      </div>
+    </div>
+    <div class="day-counter">
+      <span>存活天数: <strong id="day-display">1</strong></span>
+      <span>基地等级: <strong id="base-tier">1 - 避难所</strong></span>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main id="main-area">
+    <!-- 左侧：基地视图 -->
+    <section id="base-view">
+      <div class="panel-header">
+        <h2>🏚️ 基地俯瞰</h2>
+        <div class="panel-actions">
+          <button class="btn-small" id="btn-zoom-in" title="放大">➕</button>
+          <button class="btn-small" id="btn-zoom-out" title="缩小">➖</button>
+          <button class="btn-small" id="btn-reset-view" title="重置视图">🔄</button>
+        </div>
+      </div>
+      <div id="base-canvas-wrapper">
+        <canvas id="base-canvas"></canvas>
+        <div id="base-overlay"></div>
+      </div>
+      <!-- 电力波形图 -->
+      <div class="power-graph">
+        <h3>📊 电力波动曲线</h3>
+        <canvas id="power-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- 右侧面板 -->
+    <aside id="side-panel">
+      <!-- 标签页导航 -->
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="zombies">🧟 僵尸</button>
+        <button class="tab-btn" data-tab="build">🏗️ 建设</button>
+        <button class="tab-btn" data-tab="explore">🗺️ 探索</button>
+        <button class="tab-btn" data-tab="tech">🔬 科技</button>
+        <button class="tab-btn" data-tab="events">📜 日志</button>
+      </nav>
+
+      <!-- 僵尸管理面板 -->
+      <div class="tab-content active" id="tab-zombies">
+        <div class="panel-section">
+          <h3>🦴 僵尸围栏</h3>
+          <div class="fence-info">
+            <span>容量: <span id="fence-count">0</span>/<span id="fence-max">5</span></span>
+            <button class="btn-small" id="btn-upgrade-fence">升级围栏 (🔩50)</button>
+          </div>
+          <div id="zombie-grid" class="zombie-grid"></div>
+        </div>
+        <div class="panel-section">
+          <h3>⚡ 发电状态</h3>
+          <div id="generator-info">
+            <div class="gen-status">
+              <span>当前发电机:</span>
+              <strong id="gen-type">基础生物电池</strong>
+            </div>
+            <div class="gen-status">
+              <span>总产出:</span>
+              <strong id="gen-output">0 W</strong>
+            </div>
+            <div class="gen-status">
+              <span>单机平均:</span>
+              <strong id="gen-per-unit">0 W/只</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 建设面板 -->
+      <div class="tab-content" id="tab-build">
+        <div class="panel-section">
+          <h3>🏭 设施列表</h3>
+          <div id="facilities-list" class="facilities-list"></div>
+        </div>
+        <div class="panel-section">
+          <h3>📈 基地升级</h3>
+          <div id="upgrade-list" class="upgrade-list"></div>
+        </div>
+      </div>
+
+      <!-- 探索面板 -->
+      <div class="tab-content" id="tab-explore">
+        <div class="panel-section">
+          <h3>🎯 派遣探索</h3>
+          <div class="survivor-info">
+            <span>可用幸存者: <strong id="survivor-count">3</strong></span>
+            <span>已派出: <strong id="survivor-mission">0</strong></span>
+          </div>
+          <div id="explore-locations" class="explore-locations"></div>
+        </div>
+        <div class="panel-section">
+          <h3>📋 进行中的任务</h3>
+          <div id="mission-list" class="mission-list">
+            <p class="empty-hint">暂无任务</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 科技面板 -->
+      <div class="tab-content" id="tab-tech">
+        <div class="panel-section">
+          <h3>🧬 科技树</h3>
+          <div id="tech-tree" class="tech-tree"></div>
+        </div>
+      </div>
+
+      <!-- 事件日志 -->
+      <div class="tab-content" id="tab-events">
+        <div class="panel-section">
+          <h3>📜 事件日志</h3>
+          <div id="event-log" class="event-log"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 底部操作栏 -->
+  <footer id="bottom-bar">
+    <button class="action-btn" id="btn-quick-capture">🧟 快速捕获</button>
+    <button class="action-btn" id="btn-quick-explore">🗺️ 快速探索</button>
+    <button class="action-btn" id="btn-auto-generate">⚡ 自动发电: <span id="auto-gen-status">关闭</span></button>
+    <button class="action-btn" id="btn-save-game">💾 保存游戏</button>
+    <button class="action-btn" id="btn-load-game">📂 读取存档</button>
+    <button class="action-btn" id="btn-speed-control">⏩ 速度: <span id="speed-display">1x</span></button>
+  </footer>
+</div>
+
+<!-- 模态框 -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="game-modal">
+    <div class="modal-header">
+      <h3 id="modal-title">标题</h3>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- 通知提示 -->
+<div id="notification-area" class="notification-area"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
